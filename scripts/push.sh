@@ -124,7 +124,7 @@ elif [[ "$HTTP_CODE" == "404" ]]; then
       -H "Authorization: Bearer $GITHUB_TOKEN" \
       -H "Accept: application/vnd.github+json" \
       -H "X-GitHub-Api-Version: 2022-11-28" \
-      -d "{\"name\":\"$REPO_NAME\",\"$VISIBILITY\":true,\"auto_init\":false}" \
+      -d "$(python3 -c 'import json,sys; print(json.dumps({"name":sys.argv[1], "private":sys.argv[2] == "private", "auto_init":False}))' "$REPO_NAME" "$VISIBILITY")" \
       https://api.github.com/user/repos)"
     echo "  ✓ 仓库已创建: $(echo "$CREATE_JSON" | python3 -c "import json,sys; print(json.load(sys.stdin)['html_url'])" 2>/dev/null || echo "$REMOTE_URL")"
   fi
@@ -200,7 +200,7 @@ BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null || echo main)"
 GIT_PUSH_CMD=(git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo password='"$GITHUB_TOKEN"'; }; f' push -u origin "$BRANCH")
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
-  echo "  [dry-run] ${GIT_PUSH_CMD[*]}"
+  echo "  [dry-run] git push -u origin $BRANCH (凭据已隐藏)"
 else
   if "${GIT_PUSH_CMD[@]}"; then
     echo ""

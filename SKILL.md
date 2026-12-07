@@ -9,13 +9,15 @@ description: 本地 Git 仓库一键推送到 GitHub。自动通过 GitHub API �
 
 ## Token 存储(已完成)
 
-Token 已持久化到 `~/.qoder-cn/skills/github-push/.github_token`,权限 `-rw-------`(仅本人可读写)。脚本自动读取,**不会再让你重新输入**。
+脚本从安装目录的 `.github_token` 读取个人访问令牌。首次使用需自行配置，文件权限设为 `600`，且绝不能提交到仓库。
 
 如果要轮换 token:
 
 ```bash
-echo "ghp_你的新token" > ~/.qoder-cn/skills/github-push/.github_token
-chmod 600 ~/.qoder-cn/skills/github-push/.github_token
+read -rs "?GitHub token: " token; echo
+printf '%s\n' "$token" > ~/.codex/skills/github-push/.github_token
+unset token
+chmod 600 ~/.codex/skills/github-push/.github_token
 ```
 
 > ⚠️ **不要**把 token 写进项目代码、README、或提交到任何仓库。skill 目录已用点前缀隐藏,但仍建议定期轮换。
@@ -33,7 +35,7 @@ chmod 600 ~/.qoder-cn/skills/github-push/.github_token
 由调用方(LLM)分析 diff 并生成 commit message,然后执行:
 
 ```bash
-bash ~/.qoder-cn/skills/github-push/scripts/push.sh "<commit_message>" [--public|--private] [--repo <name>]
+bash ~/.codex/skills/github-push/scripts/push.sh "<commit_message>" [--public|--private] [--repo <name>]
 ```
 
 参数说明:
@@ -49,7 +51,7 @@ bash ~/.qoder-cn/skills/github-push/scripts/push.sh "<commit_message>" [--public
 
 ## 标准工作流(LLM 执行)
 
-按以下 7 步顺序执行,逐步向用户回报:
+按以下 8 步顺序执行,逐步向用户回报:
 
 ### 1. 确认仓库状态
 
@@ -77,7 +79,16 @@ git config user.email "you@example.com"
 
 如果用户没明说,直接用默认值,不需要问。
 
-### 3. 分析 diff 并生成 commit message
+### 3. 整理面向开源读者的 README
+
+用户要求开源项目或完善 README 时，先检查项目真实功能和完整使用流程，再整理结构清晰、易读、美观的 README：说明项目解决的问题、安装配置、使用示例、完整工作流程、限制和协议。使用清晰的标题、适量表格与合理留白，具体内容以项目实际能力为准。
+
+- 对有视觉成品、界面或操作过程的项目，优先采用实际运行截图或真实成品图片，配简短说明，覆盖主要流程；不使用未经验证的截图或杜撰效果。
+- 缺少适合截图的界面时，可制作准确的流程图、架构图或示意图，并明确标为示意，不能冒充真实截图。图片放入仓库内，README 使用相对路径引用。
+- 图片、截图和说明不得包含令牌、凭据、个人隐私或其他不应公开的信息。逐张打开检查画面、文字和对应关系，检查 README 中引用可用。
+- 在实际可行的环境中预览 README 的排版和图片；区分已完成的验证与未经验证的效果。用户明确指定范围时遵从当次要求。
+
+### 4. 分析 diff 并生成 commit message
 
 执行 `git diff --cached` 和 `git diff` 看所有未暂存+已暂存的变更,生成符合 [Conventional Commits](https://www.conventionalcommits.org/) 规范的 commit message:
 
@@ -91,19 +102,19 @@ git config user.email "you@example.com"
 
 如果变更**只是**添加 License,用 `chore: add MIT License`。
 
-### 4. 把 commit message 展示给用户确认
+### 5. 把 commit message 展示给用户确认
 
 在执行 push 前,**必须**用 1-2 句话展示将要 commit 的内容,等用户确认(或用户说"直接推"、"go"等明确指令)。
 
-### 5. 执行推送
+### 6. 执行推送
 
 ```bash
-bash ~/.qoder-cn/skills/github-push/scripts/push.sh "<生成的 commit message>" --public
+bash ~/.codex/skills/github-push/scripts/push.sh "<生成的 commit message>" --public
 ```
 
 (或 `--private` / `--repo <name>` 根据用户要求)
 
-### 6. 报告结果
+### 7. 报告结果
 
 成功:
 
@@ -117,7 +128,7 @@ bash ~/.qoder-cn/skills/github-push/scripts/push.sh "<生成的 commit message>"
 
 失败: 透传脚本错误,提示用户怎么修复(参见 [references/workflow.md](references/workflow.md) 的故障排查章节)。
 
-### 7. 首次推送的提醒
+### 8. 首次推送的提醒
 
 如果这是该仓库**首次推送到 GitHub**,且脚本自动创建了仓库 + 添加了 License,在最后给一条提醒:
 
@@ -129,7 +140,7 @@ bash ~/.qoder-cn/skills/github-push/scripts/push.sh "<生成的 commit message>"
 
 ## 安全设计
 
-1. **Token 不进 git**: 存储在 `~/.qoder-cn/skills/github-push/.github_token`,**永远**不进入项目目录、commit、README。
+1. **Token 不进 git**: 存储在 `~/.codex/skills/github-push/.github_token`,**永远**不进入项目目录、commit、README。
 2. **Token 权限最小化**: 建议用户在 GitHub 上生成 token 时只勾选 `repo`(完全控制私有仓库)即可,不要勾选 `admin:org` / `delete_repo` / `workflow` 等高危权限。
 3. **脚本幂等**: 远端仓库已存在就跳过创建;LICENSE 已存在就跳过添加;origin 已配置正确就跳过重设。
 4. **支持 dry-run**: `--dry-run` 只打印动作,适合第一次在新仓库试运行。
@@ -145,7 +156,7 @@ bash ~/.qoder-cn/skills/github-push/scripts/push.sh "<生成的 commit message>"
 | 远端仓库已存在但 origin 指向别处 | 用 GitHub API 验证的 URL 覆盖 origin |
 | 远端有本地没有的 commit | `git push` 会失败,提示用户 `git pull --rebase` 或 `git push --force`(后者需用户明确同意) |
 | LICENSE 已存在(LICENSE.md / LICENSE.txt) | 跳过添加,不覆盖 |
-| 用户说"强制覆盖" | 透传为 `git push --force-with-lease`(比 `--force` 安全) |
+| 用户说"强制覆盖" | 脚本不支持强推；取得明确同意后另行审查并手动处理 |
 | commit message 含未转义引号 | 用双引号包裹,内部 `\` `\"` 转义,或建议用单引号 |
 
 ## 不适用场景(请改用其他方式)

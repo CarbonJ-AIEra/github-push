@@ -128,13 +128,15 @@ GitHub 仓库名规则:
 ### 4. Token 已泄露,怎么紧急撤销
 
 1. 打开 https://github.com/settings/tokens
-2. 找到对应的 token(可以从前缀识别,例如本 skill 的 token 是 `github_pat_11CAVFFOA0...`)
+2. 找到对应的 token(可以从前缀识别,例如本 skill 的 token 是 `[令牌前缀已省略]`)
 3. 点击 **Revoke** 立即失效
 4. 生成新 token,执行:
 
 ```bash
-echo "新token" > ~/.qoder-cn/skills/github-push/.github_token
-chmod 600 ~/.qoder-cn/skills/github-push/.github_token
+read -rs "?GitHub token: " token; echo
+printf '%s\n' "$token" > ~/.codex/skills/github-push/.github_token
+unset token
+chmod 600 ~/.codex/skills/github-push/.github_token
 ```
 
 ### 5. 误把 LICENSE 推到了不该有的仓库
@@ -160,7 +162,7 @@ git push
 ### Dry-run(试运行)
 
 ```bash
-bash ~/.qoder-cn/skills/github-push/scripts/push.sh "feat: prototype login" --dry-run
+bash ~/.codex/skills/github-push/scripts/push.sh "feat: prototype login" --dry-run
 ```
 
 会打印所有要执行的命令,**不**真改任何东西。适合第一次在新仓库试运行。
@@ -168,13 +170,13 @@ bash ~/.qoder-cn/skills/github-push/scripts/push.sh "feat: prototype login" --dr
 ### 创建私有仓库
 
 ```bash
-bash ~/.qoder-cn/skills/github-push/scripts/push.sh "Initial commit" --private
+bash ~/.codex/skills/github-push/scripts/push.sh "Initial commit" --private
 ```
 
 ### 自定义仓库名
 
 ```bash
-bash ~/.qoder-cn/skills/github-push/scripts/push.sh "feat: add utils" --repo my-cool-utils
+bash ~/.codex/skills/github-push/scripts/push.sh "feat: add utils" --repo my-cool-utils
 ```
 
 目录叫 `xxx`,但远端仓库名想叫 `my-cool-utils`,用这个。
@@ -182,20 +184,20 @@ bash ~/.qoder-cn/skills/github-push/scripts/push.sh "feat: add utils" --repo my-
 ### 跳过 License 自动添加
 
 ```bash
-bash ~/.qoder-cn/skills/github-push/scripts/push.sh "chore: init" --no-license
+bash ~/.codex/skills/github-push/scripts/push.sh "chore: init" --no-license
 ```
 
 适用场景: 已有 License、推到 fork 不想污染上游、企业内部仓库有合规要求等。
 
 ## 与 git 配置的交互
 
-- **全局 user.name/email** 优先于项目级
-- **HTTPS 认证**: 不需要 `git credential helper`,因为脚本里直接用 token 拼在 URL 里
+- **项目级 user.name/email** 优先于全局配置
+- **HTTPS 认证**: 不需要 `git credential helper`,脚本使用临时 credential helper；远端 URL 不包含 token
 - **SSH 切换**: 如果你之前用 SSH(`git@github.com:...`),脚本会把 origin 改成 HTTPS。如果想保留 SSH,改 push.sh 里的 `REMOTE_URL` 拼接方式为 `git@github.com:$GH_USER/$REPO_NAME.git`,并配置 SSH key + 把 token 改成 SSH passphrase 管理方式——但这超出本 skill 默认设计,建议保持 HTTPS
 
 ## 安全审计 checklist
 
-- [ ] `.github_token` 文件权限是 `-rw-------`(`ls -la ~/.qoder-cn/skills/github-push/.github_token`)
+- [ ] `.github_token` 文件权限是 `-rw-------`(`ls -la ~/.codex/skills/github-push/.github_token`)
 - [ ] token 在 GitHub 上的 scope 只勾了 `repo`,没勾 `admin:org` / `delete_repo` / `workflow`
 - [ ] 项目目录的 `.gitignore` 里**没有**把 token 文件排除——因为它本来就不在项目目录
-- [ ] 没在任何 commit / issue / PR / 截图里露出过 token 前缀 `github_pat_11CAVFFOA0...`
+- [ ] 没在任何 commit / issue / PR / 截图里露出过 token 前缀 `[令牌前缀已省略]`
