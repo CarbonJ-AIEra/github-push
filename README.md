@@ -2,26 +2,52 @@
 
 # GitHub Push
 
-**让 AI 帮你整理提交，把本地项目推上 GitHub。**
+**让 AI 帮你整理项目，把好作品分享出去。**
 
-一个面向 Codex 等支持 Agent Skills 的助手技能：检查仓库、拟定提交说明、按需创建 GitHub 仓库和添加 MIT 协议，再执行推送。
+[快速开始](#快速开始) · [工作流程](#工作流程) · [使用示例](#使用示例) · [参数说明](#参数说明) · [使用前须知](#使用前须知)
 
-[快速开始](#快速开始) · [工作流程](#工作流程) · [参数说明](#参数说明) · [使用前须知](#使用前须知)
-
-![MIT License](https://img.shields.io/badge/license-MIT-276749) ![Shell](https://img.shields.io/badge/shell-bash-2f855a) ![Agent Skill](https://img.shields.io/badge/Agent-Skill-1f5541)
+![MIT License](https://img.shields.io/badge/License-MIT-4b8060?style=flat-square) ![Agent Skill](https://img.shields.io/badge/Agent-Skill-766ba0?style=flat-square)
 
 </div>
 
-![GitHub Push 从检查到推送的流程示意图](assets/workflow.svg)
+![GitHub Push 功能示意：从 AI 项目到 GitHub 分享](assets/hero.svg)
 
-## 能帮你做什么
+## 从好想法，到一个可以分享的项目
 
-| 你想完成的事 | Skill 的处理方式 |
-| --- | --- |
-| 看看本地改了什么 | 检查 Git 状态和差异，由 AI 拟定提交说明 |
-| 第一次推送项目 | 远端不存在时，在当前认证用户下创建仓库 |
-| 补充开源协议 | 未找到 LICENSE 时添加 MIT 协议，也可跳过 |
-| 确认后推送 | 展示提交内容并等待确认，再提交和推送当前分支 |
+你用 AI 做出了一个网页、工具或 Skill，想把它分享给更多人，却发现还要整理文件、创建仓库、写项目介绍、选择开源协议……这些步骤容易让人卡在最后一公里。
+
+**GitHub Push** 是给 Codex 等 AI 助手使用的 Skill。你用自然语言说明想发布什么，助手帮你检查项目、准备内容，再在确认后推送到 GitHub。第一次使用需要安装 Skill 并配置 GitHub 授权。
+
+## 它能帮你做什么？
+
+![两项功能示意：项目推送与 README 整理](assets/two-outcomes.svg)
+
+### 01 · 把项目推到 GitHub
+
+检查本地变更，拟定提交说明；目标仓库不存在时按需创建，支持选择**公开或私有**。如果项目没有协议，可以按需添加 MIT。确认后提交并推送当前分支。
+
+### 02 · 让别人看懂你的作品
+
+根据项目实际能力，整理一份结构清楚的 README，介绍它解决什么问题、如何安装和使用，并按需加入真实截图或标注清楚的示意图。
+
+> README 内容由 AI 助手结合项目整理；配图和最终内容需要按项目实际情况检查。
+
+## 工作流程
+
+![GitHub Push 检查、确认、准备和推送的流程示意](assets/workflow.svg)
+
+1. **检查**：查看 Git 状态和项目变更，确认要分享的内容。
+2. **准备**：整理 README 和协议；AI 拟定提交说明供你确认。
+3. **建仓**：需要时创建公开或私有 GitHub 仓库。
+4. **推送**：提交并推送当前分支，返回项目地址。
+
+流程图为功能示意；具体操作取决于仓库状态、权限和你的选择。
+
+## 使用示例
+
+> 帮我把这个项目整理好，写一份有图片、结构清楚的 README，加上 MIT 协议，然后开源到我的 GitHub。
+
+也可以说：“帮我把项目推到 GitHub，创建一个**私有仓库**。”助手会先检查并展示准备提交的内容，确认后执行。
 
 ## 快速开始
 
@@ -64,15 +90,6 @@ bash ~/.codex/skills/github-push/scripts/push.sh "feat: add initial project" --d
 
 试运行会访问 GitHub API 查询账户和仓库，但不会创建仓库或修改 Git 状态；它不会输出令牌。去掉 `--dry-run` 才会执行。脚本本身不会生成提交说明，AI 助手负责分析和拟定。
 
-## 工作流程
-
-1. **检查**：读取 Git 状态和差异，确认当前项目及分支。
-2. **确认**：AI 拟定提交说明，展示提交内容并等待用户同意。
-3. **准备**：检查 GitHub 仓库；不存在时按指定可见性创建，并在缺少协议时添加 MIT。
-4. **推送**：配置 `origin`、暂存全部变更、提交并推送当前分支。
-
-流程图为功能示意；具体行为请以 [Skill 指令](SKILL.md) 和 [脚本](scripts/push.sh) 为准。
-
 ## 参数说明
 
 | 参数 | 作用 |
@@ -102,7 +119,7 @@ github-push/
 │   ├── push.sh              # GitHub API 与 Git 推送
 │   └── ensure_license.sh    # MIT 协议生成
 ├── references/workflow.md   # 工作流与排错
-├── assets/workflow.svg      # 流程示意图
+├── assets/                  # 项目配图与流程示意
 └── LICENSE
 ```
 

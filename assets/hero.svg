@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720">
+<rect width="1400" height="720" rx="40" fill="#f6f5ed"/><circle cx="1260" cy="100" r="205" fill="#e0eddd"/><circle cx="76" cy="700" r="225" fill="#ece8fa"/>
+<text x="84" y="100" fill="#55785e" font-size="23" font-weight="700" font-family="Arial,sans-serif" letter-spacing="5">GITHUB PUSH  /  AGENT SKILL</text>
+<text x="84" y="193" fill="#172b21" font-size="65" font-weight="800" font-family="Arial,sans-serif">让好作品，</text><text x="84" y="276" fill="#172b21" font-size="65" font-weight="800" font-family="Arial,sans-serif">从你的电脑走向 GitHub。</text>
+<text x="87" y="341" fill="#60766a" font-size="26" font-family="Arial,sans-serif">整理项目  ·  写好介绍  ·  分享作品</text>
+<rect x="88" y="410" width="390" height="178" rx="24" fill="#ffffff" stroke="#dce7db" stroke-width="2"/><text x="115" y="460" fill="#65916f" font-size="20" font-weight="700" font-family="Arial,sans-serif">01   你的想法</text><text x="115" y="514" fill="#1d3629" font-size="31" font-weight="700" font-family="Arial,sans-serif">AI 做出来的项目</text><text x="115" y="550" fill="#718477" font-size="19" font-family="Arial,sans-serif">网页、工具、Skill……</text>
+<text x="507" y="505" fill="#779986" font-size="44" font-family="Arial,sans-serif">→</text>
+<rect x="570" y="410" width="350" height="178" rx="24" fill="#d8efd9"/><text x="596" y="460" fill="#527e5c" font-size="20" font-weight="700" font-family="Arial,sans-serif">02   GITHUB PUSH</text><text x="596" y="514" fill="#1d3629" font-size="31" font-weight="700" font-family="Arial,sans-serif">整理与推送</text><text x="596" y="550" fill="#5c7764" font-size="19" font-family="Arial,sans-serif">README · 协议 · 仓库</text>
+<text x="945" y="505" fill="#779986" font-size="44" font-family="Arial,sans-serif">→</text>
+<rect x="1008" y="410" width="302" height="178" rx="24" fill="#243d30"/><text x="1034" y="460" fill="#a8d9b0" font-size="20" font-weight="700" font-family="Arial,sans-serif">03   分享</text><text x="1034" y="514" fill="#fff" font-size="31" font-weight="700" font-family="Arial,sans-serif">GitHub</text><text x="1034" y="550" fill="#c3d9c8" font-size="19" font-family="Arial,sans-serif">公开或私有</text>
+<text x="88" y="655" fill="#829086" font-size="18" font-family="Arial,sans-serif">功能示意 · 实际执行需要 GitHub 授权和用户确认</text>
+</svg>
